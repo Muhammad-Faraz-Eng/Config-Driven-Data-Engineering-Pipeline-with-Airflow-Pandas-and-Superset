@@ -1,0 +1,11 @@
+pipeline_name: reviews_staging_pipeline
+
+source_table: raw.order_reviews
+
+target_table: staging.order_reviews
+
+primary_key: review_id
+
+incremental_column: review_creation_date
+
+batch_size: 1000

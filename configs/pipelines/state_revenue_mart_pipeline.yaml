@@ -1,0 +1,11 @@
+pipeline_name: state_revenue_mart_pipeline
+
+source_tables:
+  fact: marts.fact_orders
+  customers: marts.dim_customers
+
+target_table: marts.state_revenue
+
+transform_type: state_revenue_mart
+
+batch_size: 1000

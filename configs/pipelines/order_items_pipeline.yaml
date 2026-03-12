@@ -1,0 +1,11 @@
+pipeline_name: order_items_staging_pipeline
+
+source_table: raw.order_items
+
+target_table: staging.order_items
+
+primary_key: order_id
+
+incremental_column: shipping_limit_date
+
+batch_size: 1000

@@ -1,0 +1,10 @@
+pipeline_name: dim_products_pipeline
+
+source_table: staging.products
+target_table: marts.dim_products
+
+transform_type: dim_products
+
+batch_size: 1000
+
+watermark_column: record_creation_time

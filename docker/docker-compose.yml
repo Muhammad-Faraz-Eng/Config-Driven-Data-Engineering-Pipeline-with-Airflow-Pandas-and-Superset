@@ -1,0 +1,128 @@
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.9.1
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow:5432/airflow
+    PIP_ADDITIONAL_REQUIREMENTS: "pandas psycopg2-binary sqlalchemy pyyaml"
+    AIRFLOW__WEBSERVER__SECRET_KEY: 'your_generated_hex_key_here'
+    PYTHONPATH: /opt/airflow
+  volumes:
+    - ../dags:/opt/airflow/dags
+    - ../src:/opt/airflow/src
+    - ../configs:/opt/airflow/configs
+  depends_on:
+    - postgres-airflow
+
+services:
+  # ---------------------------------------------------
+  # DATA WAREHOUSE
+  # ---------------------------------------------------
+
+  postgres-dwh:
+    image: postgres:16
+    container_name: postgres_dwh
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres_dwh
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_dwh_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ../datasets:/datasets
+
+  # ---------------------------------------------------
+  # METADATA AIRFLOW
+  # ---------------------------------------------------
+
+  postgres-airflow:
+    image: postgres:16
+    container_name: postgres_airflow
+    restart: always
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_airflow_data:/var/lib/postgresql/data
+
+  # ---------------------------------------------------
+  # AIRFLOW INITIALIZATION
+  # ---------------------------------------------------
+
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow_init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db init &&
+        airflow users create \
+          --username admin \
+          --firstname admin \
+          --lastname admin \
+          --role Admin \
+          --email admin@example.com \
+          --password admin
+
+  # ---------------------------------------------------
+  # AIRFLOW WEBSERVER
+  # ---------------------------------------------------
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow_webserver
+    command: webserver
+    ports:
+      - "8080:8080"
+    restart: always
+    depends_on:
+      - airflow-init
+
+  # ---------------------------------------------------
+  # AIRFLOW SCHEDULER
+  # ---------------------------------------------------
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow_scheduler
+    command: scheduler
+    restart: always
+    depends_on:
+      - airflow-init
+
+  # ---------------------------------------------------
+  # SUPERSET
+  # ---------------------------------------------------
+
+  superset:
+    image: apache/superset:3.1.0
+    container_name: superset
+    ports:
+      - "8088:8088"
+    environment:
+      SUPERSET_SECRET_KEY: something_secure
+      PIP_ADDITIONAL_REQUIREMENTS: " psycopg2-binary"
+    depends_on:
+      - postgres-dwh
+    volumes:
+      - superset_home:/app/superset_home
+    command: >
+      /bin/sh -c "
+      superset db upgrade &&
+      superset fab create-admin --username admin --firstname admin --lastname admin --email admin@example.com --password admin &&
+      superset init &&
+      superset run -h 0.0.0.0 -p 8088
+      "
+
+volumes:
+  postgres_dwh_data:
+  postgres_airflow_data:
+  superset_home:

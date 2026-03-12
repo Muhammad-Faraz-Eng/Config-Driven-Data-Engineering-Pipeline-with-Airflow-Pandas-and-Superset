@@ -1,0 +1,9 @@
+pipeline_name: customers_staging_pipeline
+
+source_table: raw.customers
+
+target_table: staging.customers
+
+primary_key: customer_id
+
+batch_size: 1000

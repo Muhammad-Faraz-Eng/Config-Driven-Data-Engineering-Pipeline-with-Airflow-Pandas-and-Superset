@@ -1,0 +1,11 @@
+pipeline_name: category_sales_mart_pipeline
+
+source_tables:
+  items: staging.order_items
+  products: staging.products
+
+target_table: marts.category_sales
+
+transform_type: category_sales_mart
+
+batch_size: 1000

@@ -1,0 +1,9 @@
+pipeline_name: sellers_staging_pipeline
+
+source_table: raw.sellers
+
+target_table: staging.sellers
+
+primary_key: seller_id
+
+batch_size: 1000

@@ -1,0 +1,15 @@
+pipeline_name: fact_orders_pipeline
+
+source_tables:
+  orders: staging.orders
+  items: staging.order_items
+  payments: staging.order_payments
+  reviews: staging.order_reviews
+
+target_table: marts.fact_orders
+
+transform_type: fact_orders
+
+batch_size: 1000
+
+watermark_column: order_purchase_timestamp

@@ -1,0 +1,9 @@
+pipeline_name: payments_staging_pipeline
+
+source_table: raw.order_payments
+
+target_table: staging.order_payments
+
+primary_key: order_id
+
+batch_size: 1000

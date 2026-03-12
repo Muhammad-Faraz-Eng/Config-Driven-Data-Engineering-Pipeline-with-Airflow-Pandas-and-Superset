@@ -1,0 +1,10 @@
+pipeline_name: monthly_sales_mart_pipeline
+
+source_table: marts.fact_orders
+target_table: marts.sales_monthly
+
+transform_type: monthly_sales_mart
+
+batch_size: 1000
+
+watermark_column: order_purchase_timestamp

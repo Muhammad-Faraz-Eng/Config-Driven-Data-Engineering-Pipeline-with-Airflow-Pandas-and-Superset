@@ -1,0 +1,9 @@
+pipeline_name: products_staging_pipeline
+
+source_table: raw.products
+
+target_table: staging.products
+
+primary_key: product_id
+
+batch_size: 1000
